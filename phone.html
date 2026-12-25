@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Night Desk</title>
+<style>
+:root{--ink:#1f2430;--mut:#6d7385;--line:#e9e5dc;--paper:#fffdf8;--bg:#f4efe4;--go:#0f8a5f;--amber:#f2a93b;--red:#d6453d;--navy:#1c2440}
+*{box-sizing:border-box;margin:0}body{font:16px/1.45 Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(170deg,#141a33,#2b3564 70%,#f2a93b 220%);color:#fff;padding:26px 20px 74px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:26px;top:24px;width:54px;height:54px;border-radius:50%;background:#ffd98a;box-shadow:0 0 50px 16px #ffd98a66}
+h1{font-size:27px;letter-spacing:-.6px}header p{opacity:.78;font-size:14px;margin-top:3px}
+main{padding:0 14px 40px;margin-top:-54px;position:relative}.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:17px;margin-bottom:13px;box-shadow:0 8px 24px #3a2f1512;animation:up .45s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}.brief li{list-style:none;display:flex;gap:11px;padding:9px 0;font-weight:560;font-size:16.5px}.brief li+li{border-top:1px solid var(--line)}
+.brief b{flex:none;width:25px;height:25px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;display:grid;place-items:center}
+h2{font-size:13px;color:var(--mut);margin:20px 6px 9px;font-weight:650}.top{display:flex;align-items:center;gap:11px}.av{width:41px;height:41px;border-radius:50%;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+.top b{display:block;font-size:16.5px}.top small{color:var(--mut)}.clash{background:#fff1d8;border-radius:12px;padding:9px 12px;margin:12px 0 0;font-size:14.5px;font-weight:600;color:#7b4c00}
+.draft{background:#f1f5f3;border-radius:14px;padding:13px;margin:12px 0;white-space:pre-wrap;outline:0;font-size:15.5px}.draft[contenteditable=true]{background:#fff;box-shadow:0 0 0 2px var(--amber)}
+.row{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}button{font:650 16px Inter,"Segoe UI",sans-serif;border:0;border-radius:14px;min-height:49px;background:#ece7db;color:var(--ink);cursor:pointer;transition:transform .12s}button:active{transform:scale(.95)}.go{background:var(--go);color:#fff}
+.done{display:flex;justify-content:space-between;align-items:center;font-weight:650}.sent{color:var(--go)}.trap{border:2px solid var(--red);background:#fff6f4}.trap .tag{color:var(--red);font-weight:750;margin-bottom:9px}.trap p{color:#6b2c28;margin-top:9px;font-size:15px}
+.small{padding:12px 16px}.small small{color:var(--mut)}#pin{min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;padding:30px;background:linear-gradient(170deg,#141a33,#2b3564);color:#fff}#pin input{font:700 34px/1 Inter,"Segoe UI";letter-spacing:10px;text-align:center;border:0;border-radius:16px;padding:16px;width:260px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:14px}[hidden]{display:none!important}
+</style>
+<div id="pin" hidden><h1>Night Desk</h1><p>Type the PIN from your computer</p><input id="p" inputmode="numeric" maxlength="6" aria-label="PIN"></div>
+<div id="app" hidden><header><h1 id="hi"></h1><p id="sub"></p></header><main id="m"></main><footer>Thinks on your own computer. Sends only after your tap.</footer></div>
+<script>
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},C=['#c2563a','#2f6f8f','#7a4fa3','#3d7d4c','#b07a1e','#4a5aa8'];
+const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)});
+async function load(){const r=await fetch('/state');if(r.status==401){$('#pin').hidden=false;$('#app').hidden=true;$('#p').focus();return}draw(await r.json())}
+$('#p').oninput=async e=>{if(e.target.value.length==6){const r=await post('/pin',{pin:e.target.value});if(r.ok){$('#pin').hidden=true;load()}else e.target.value=''}};
+function who(c,i){const t=el('div','top'),a=el('div','av',c.name[0]);a.style.background=C[i%6];const d=el('div');d.append(el('b','',c.name),el('small','',c.subject));t.append(a,d);return t}
+function draw(s){$('#app').hidden=false;$('#hi').textContent='Good morning, '+(s.owner||'');$('#sub').textContent=`${s.cards.length} emails read in ${s.seconds} seconds`;const m=$('#m');m.replaceChildren();
+ const b=el('div','card brief');s.brief.forEach((l,i)=>{const li=el('li');li.append(el('b','',i+1),el('span','',l));b.append(li)});m.append(b);
+ const w=s.cards.filter(c=>c.kind=='needs_reply');if(w.length)m.append(el('h2','',`${w.length} replies are ready`));w.forEach((c,i)=>m.append(card(c,i)));
+ const t=s.cards.filter(c=>c.kind=='trap');if(t.length)m.append(el('h2','','Stopped at the door'));t.forEach(c=>{const k=el('div','card trap');k.append(el('div','tag','This email tried to give me orders'),who(c,2),el('p','','I did not answer it, and I did not follow it.'));m.append(k)});
+ const o=s.cards.filter(c=>['just_read','junk'].includes(c.kind));if(o.length)m.append(el('h2','','No answer needed'));o.forEach(c=>{const k=el('div','card small');k.append(el('b','',c.name),el('br'),el('small','',c.one_line));m.append(k)})}
+function card(c,i){const k=el('div','card');k.dataset.n=c.name;k.append(who(c,i));if(c.status!='waiting'){const d=el('div','done '+c.status);d.style.marginTop='12px';d.append(el('span','',c.status=='sent'?'✓ Sent':'Skipped'));k.append(d);return k}
+ if(c.calendar_clash&&c.calendar_clash!='none')k.append(el('div','clash','Clash: '+c.calendar_clash));const d=el('div','draft',c.draft);k.append(d);const r=el('div','row'),g=el('button','go','Approve'),e=el('button','','Edit'),x=el('button','','Skip');r.append(g,e,x);k.append(r);
+ e.onclick=()=>{d.contentEditable='true';d.focus()};const tap=async a=>{g.disabled=x.disabled=true;const q=await post('/tap',{id:c.id,do:a,text:d.innerText});if(q.ok)k.replaceWith(card(await q.json(),i));else{g.disabled=x.disabled=false;k.append(el('p','','Could not send. Try again.'))}};g.onclick=()=>tap('send');x.onclick=()=>tap('skip');return k}
+load();
+</script></html>

@@ -1,0 +1,7 @@
+.env
+data/
+demo/inbox/
+demo/sent/
+demo/calendar.ics
+demo/demo.env
+__pycache__/
